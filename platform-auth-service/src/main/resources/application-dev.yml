@@ -1,0 +1,18 @@
+# Local development only: run with --spring.profiles.active=dev
+platform:
+  auth:
+    admin:
+      principals: [admin]
+    jaas:
+      enabled: true
+      modules:
+        - class-name: com.platform.auth.jaas.PropertiesLoginModule
+          flag: REQUIRED
+          options:
+            "[user.admin]": "{noop}admin123,PLATFORM_ADMIN"
+            "[user.alice]": "{noop}alice123,USER"
+    apps:
+      - client-id: demo-app
+        client-secret: demo-secret
+        name: Demo application
+        redirect-uris: [http://localhost:8080/callback]

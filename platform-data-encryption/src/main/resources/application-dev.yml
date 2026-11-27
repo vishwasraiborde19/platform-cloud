@@ -1,0 +1,16 @@
+# DEV ONLY - fixed master key and plaintext client secrets. Never use in a real environment.
+platform:
+  kms:
+    store-path: ./data/dev-keystore.json
+    master:
+      active: dev
+      keys:
+        dev: AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8=
+    clients:
+      - id: kms-admin
+        secret: "{noop}admin123"
+        roles: [KEY_ADMIN]
+      - id: demo-app
+        secret: "{noop}demo-secret"
+        roles: [KEY_USER]
+        allowed-keys: ["app-*"]

@@ -1,0 +1,36 @@
+server:
+  port: 9200
+
+spring:
+  application:
+    name: platform-auth-service
+  config:
+    # One file per authentication model. Later entries win, so the optional file: copies let ops override
+    # any model without rebuilding the jar (mount ./config/auth/<model>.yml next to the jar / in the container).
+    import:
+      - classpath:config/auth/jwt.yml
+      - classpath:config/auth/jaas.yml
+      - classpath:config/auth/saml.yml
+      - classpath:config/auth/cert.yml
+      - classpath:config/auth/kerberos.yml
+      - optional:file:./config/auth/jwt.yml
+      - optional:file:./config/auth/jaas.yml
+      - optional:file:./config/auth/saml.yml
+      - optional:file:./config/auth/cert.yml
+      - optional:file:./config/auth/kerberos.yml
+
+platform:
+  auth:
+    admin:
+      # Anyone authenticated by any model with one of these principals/roles may open /admin.
+      principals: []
+      roles: [PLATFORM_ADMIN]
+    # Applications allowed to initiate authentication. Supply secrets via environment, e.g.
+    # PLATFORM_AUTH_APPS_0_CLIENTSECRET.
+    apps: []
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info

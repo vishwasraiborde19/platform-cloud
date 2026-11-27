@@ -1,0 +1,11 @@
+# SAML 2.0 model: this service is the service provider; list each identity provider.
+# SP metadata is served at /saml2/service-provider-metadata/{idp-id}; ACS is /login/saml2/sso/{idp-id}.
+platform:
+  auth:
+    saml:
+      enabled: false
+      # idps:
+      #   corp:
+      #     display-name: Corporate SSO
+      #     metadata-location: https://idp.example.com/metadata
+      #     role-attribute: groups

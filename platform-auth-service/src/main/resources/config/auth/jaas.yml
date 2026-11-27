@@ -1,0 +1,13 @@
+# JAAS model: username/password through a LoginModule stack. Swap modules here without code changes.
+platform:
+  auth:
+    jaas:
+      enabled: false
+      app-name: platform
+      # modules:
+      #   - class-name: com.sun.security.auth.module.LdapLoginModule
+      #     flag: REQUIRED
+      #     options:
+      #       userProvider: ldap://ldap.example.com/ou=people,dc=example,dc=com
+      #       authIdentity: "uid={USERNAME},ou=people,dc=example,dc=com"
+      # role-principal-classes: []   # extra Principal classes whose names are treated as roles

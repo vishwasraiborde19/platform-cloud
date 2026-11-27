@@ -1,0 +1,11 @@
+# Kerberos / SPNEGO model (browser integrated sign-in).
+platform:
+  auth:
+    kerberos:
+      enabled: false
+      # service-principal: HTTP/auth.example.com@EXAMPLE.COM
+      # keytab-path: /etc/platform/auth/auth.keytab
+      # krb5-conf: /etc/krb5.conf
+      strip-realm: true
+      default-roles: []
+      principal-roles: {}

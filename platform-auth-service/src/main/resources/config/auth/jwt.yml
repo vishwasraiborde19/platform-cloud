@@ -1,0 +1,12 @@
+# JWT model: how platform tokens are signed and for how long they live.
+platform:
+  auth:
+    jwt:
+      issuer: platform-auth-service
+      ttl: 15m
+      algorithm: RS256          # RS256 publishes keys at /.well-known/jwks.json; HS256 needs 'secret'
+      key-id: platform-auth-1
+      # private-key: file:/etc/platform/auth/jwt-private.pem   # PKCS#8 PEM
+      # public-key:  file:/etc/platform/auth/jwt-public.pem    # X.509 SPKI PEM
+      # Without keys an ephemeral pair is generated at startup (dev only).
+      # secret: ${JWT_SECRET}   # HS256 only, >= 32 bytes

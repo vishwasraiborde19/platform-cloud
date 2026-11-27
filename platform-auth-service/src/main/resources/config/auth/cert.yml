@@ -1,0 +1,11 @@
+# X.509 client certificate model. The TLS layer verifies the chain; this maps the verified cert to a principal.
+# Requires TLS with client auth, e.g.:
+#   server.ssl.enabled=true, server.ssl.client-auth=want, server.ssl.trust-store=...
+platform:
+  auth:
+    cert:
+      enabled: false
+      principal-regex: "CN=(.*?)(?:,|$)"
+      allowed-issuer-patterns: []     # e.g. ["CN=Platform Internal CA.*"]; empty = any CA the trust store accepts
+      default-roles: []
+      principal-roles: {}             # e.g. { "build-agent": [DEPLOYER] }

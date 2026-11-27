@@ -1,0 +1,66 @@
+package com.platform.kms.store;
+
+import com.fasterxml.jackson.databind.DeserializationFeature;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.SerializationFeature;
+import com.fasterxml.jackson.databind.json.JsonMapper;
+import com.platform.kms.config.KmsProperties;
+import com.platform.kms.keys.KeyRecord;
+import java.io.IOException;
+import java.io.UncheckedIOException;
+import java.nio.file.AtomicMoveNotSupportedException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.StandardCopyOption;
+import java.nio.file.attribute.PosixFilePermissions;
+import java.util.LinkedHashMap;
+import java.util.Map;
+import org.springframework.stereotype.Component;
+
+@Component
+public class FileKeyStore implements KeyStore {
+
+    private final ObjectMapper mapper = JsonMapper.builder().findAndAddModules()
+            .disable(SerializationFeature.WRITE_DATES_AS_TIMESTAMPS)
+            .disable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES)
+            .enable(SerializationFeature.INDENT_OUTPUT).build();
+    private final Path path;
+
+    public FileKeyStore(KmsProperties props) {
+        this.path = Path.of(props.getStorePath()).toAbsolutePath();
+    }
+
+    @Override
+    public Map<String, KeyRecord> loadAll() {
+        if (!Files.exists(path)) {
+            return new LinkedHashMap<>();
+        }
+        try {
+            return mapper.readValue(path.toFile(),
+                    mapper.getTypeFactory().constructMapType(LinkedHashMap.class, String.class, KeyRecord.class));
+        } catch (IOException e) {
+            throw new UncheckedIOException("Cannot read key store " + path, e);
+        }
+    }
+
+    @Override
+    public void saveAll(Map<String, KeyRecord> keys) {
+        try {
+            Files.createDirectories(path.getParent());
+            Path tmp = path.resolveSibling(path.getFileName() + ".tmp");
+            mapper.writeValue(tmp.toFile(), keys);
+            try {
+                Files.setPosixFilePermissions(tmp, PosixFilePermissions.fromString("rw-------"));
+            } catch (UnsupportedOperationException ignored) {
+                // non-POSIX filesystem (Windows): rely on directory ACLs
+            }
+            try {
+                Files.move(tmp, path, StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE);
+            } catch (AtomicMoveNotSupportedException e) {
+                Files.move(tmp, path, StandardCopyOption.REPLACE_EXISTING);
+            }
+        } catch (IOException e) {
+            throw new UncheckedIOException("Cannot write key store " + path, e);
+        }
+    }
+}

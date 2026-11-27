@@ -1,0 +1,12 @@
+server:
+  port: 9400
+
+spring:
+  application:
+    name: platform-compaction-service
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
