@@ -1,0 +1,34 @@
+server:
+  port: 9300
+  # Production: terminate TLS here (or at a mesh/ingress) - this service handles plaintext and credentials.
+  # ssl:
+  #   enabled: true
+  #   key-store: file:/etc/kms/tls.p12
+  #   key-store-password: ${KMS_TLS_PASSWORD}
+  #   key-store-type: PKCS12
+  #   client-auth: want   # mutual TLS for service-to-service
+
+spring:
+  application:
+    name: platform-kms-server
+
+platform:
+  kms:
+    store-path: ${KMS_STORE_PATH:./data/keystore.json}
+    maintenance-interval: PT1H
+    deletion-wait-days: 7
+    master:
+      # Master keys come ONLY from the environment / a mounted secret, e.g.
+      #   PLATFORM_KMS_MASTER_ACTIVE=m1
+      #   PLATFORM_KMS_MASTER_KEYS_M1=$(openssl rand -base64 32)
+      # To rotate the master key: add m2, set ACTIVE=m2, restart, POST /api/v1/master/rewrap, then retire m1.
+      active:
+      keys: {}
+    # Clients (secrets as {bcrypt}... hashes), e.g. via PLATFORM_KMS_CLIENTS_0_ID / _SECRET / _ROLES_0 / _ALLOWEDKEYS_0
+    clients: []
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
