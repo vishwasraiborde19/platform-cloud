@@ -34,8 +34,6 @@ platform-cloud/
 | `platform-api-gateway` | Single entry point for backend services |
 | `platform-auth-service` | Pluggable authentication (JWT, JAAS, cert, Kerberos, SAML) |
 | `platform-kms-server` | Key storage, rotation, access policy; serves encrypt/decrypt over REST. Call it through `platform-data-management`. |
-| `platform-event-producer-service` | HTTP front door to the messaging publisher, for callers that cannot use the SDK |
-| `platform-event-consumer-service` | Example consumer built on the messaging SDK |
 | `platform-compaction-service` | Thin REST wrapper around `platform-compaction`, for non-JVM callers |
 
 ## Build
@@ -61,7 +59,4 @@ environment variables.
 
 ## Deployment
 
-- `.docker/` - local Docker Compose stack
 - `.kube/` - Kubernetes manifests (named by service; independent of the folder layout)
-- `.scripts/` - tooling setup scripts
-- `documentation/architecture/` - architecture diagrams

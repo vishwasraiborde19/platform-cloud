@@ -27,8 +27,6 @@
         <module>servers/platform-config-server</module>
         <module>servers/platform-kms-server</module>
         <module>servers/platform-discovery-server</module>
-        <module>servers/platform-event-consumer-service</module>
-        <module>servers/platform-event-producer-service</module>
     </modules>
 
     <properties>
