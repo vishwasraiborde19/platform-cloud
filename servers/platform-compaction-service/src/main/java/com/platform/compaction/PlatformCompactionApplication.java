@@ -1,7 +1,7 @@
 package com.platform.compaction;
 
 import org.springframework.boot.SpringApplication;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
 import com.platform.compaction.core.JsonCompactor;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 import org.springframework.context.annotation.Bean;

@@ -1,9 +1,11 @@
 package com.platform.kms.store;
 
-import com.fasterxml.jackson.databind.DeserializationFeature;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.databind.SerializationFeature;
-import com.fasterxml.jackson.databind.json.JsonMapper;
+import tools.jackson.core.JacksonException;
+import tools.jackson.databind.cfg.DateTimeFeature;
+import tools.jackson.databind.DeserializationFeature;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.SerializationFeature;
+import tools.jackson.databind.json.JsonMapper;
 import com.platform.kms.config.KmsProperties;
 import com.platform.kms.keys.KeyRecord;
 import java.io.IOException;
@@ -20,8 +22,8 @@ import org.springframework.stereotype.Component;
 @Component
 public class FileKeyStore implements KeyStore {
 
-    private final ObjectMapper mapper = JsonMapper.builder().findAndAddModules()
-            .disable(SerializationFeature.WRITE_DATES_AS_TIMESTAMPS)
+    private final ObjectMapper mapper = JsonMapper.builderWithJackson2Defaults()
+            .disable(DateTimeFeature.WRITE_DATES_AS_TIMESTAMPS)
             .disable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES)
             .enable(SerializationFeature.INDENT_OUTPUT).build();
     private final Path path;
@@ -38,8 +40,8 @@ public class FileKeyStore implements KeyStore {
         try {
             return mapper.readValue(path.toFile(),
                     mapper.getTypeFactory().constructMapType(LinkedHashMap.class, String.class, KeyRecord.class));
-        } catch (IOException e) {
-            throw new UncheckedIOException("Cannot read key store " + path, e);
+        } catch (JacksonException e) {
+            throw new UncheckedIOException("Cannot read key store " + path, new IOException(e.getMessage(), e));
         }
     }
 
@@ -61,6 +63,8 @@ public class FileKeyStore implements KeyStore {
             }
         } catch (IOException e) {
             throw new UncheckedIOException("Cannot write key store " + path, e);
+        } catch (JacksonException e) {
+            throw new UncheckedIOException("Cannot write key store " + path, new IOException(e.getMessage(), e));
         }
     }
 }

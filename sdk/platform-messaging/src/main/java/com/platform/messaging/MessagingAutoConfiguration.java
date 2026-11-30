@@ -1,6 +1,7 @@
 package com.platform.messaging;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.json.JsonMapper;
 import com.platform.messaging.consumer.EventFormatException;
 import com.platform.messaging.consumer.EventReader;
 import com.platform.messaging.producer.EventPublisher;
@@ -11,8 +12,8 @@ import org.springframework.boot.autoconfigure.AutoConfiguration;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnBean;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnClass;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
-import org.springframework.boot.autoconfigure.jackson.JacksonAutoConfiguration;
-import org.springframework.boot.autoconfigure.kafka.KafkaAutoConfiguration;
+import org.springframework.boot.jackson.autoconfigure.JacksonAutoConfiguration;
+import org.springframework.boot.kafka.autoconfigure.KafkaAutoConfiguration;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.context.annotation.Bean;
 import org.springframework.kafka.core.KafkaOperations;
@@ -35,14 +36,14 @@ public class MessagingAutoConfiguration {
     @Bean
     @ConditionalOnMissingBean
     EventReader eventReader(ObjectProvider<ObjectMapper> mapper) {
-        return new EventReader(mapper.getIfAvailable(ObjectMapper::new));
+        return new EventReader(mapper.getIfAvailable(() -> JsonMapper.builderWithJackson2Defaults().build()));
     }
 
     @Bean
     @ConditionalOnBean(KafkaTemplate.class)
     @ConditionalOnMissingBean(EventPublisher.class)
     EventPublisher eventPublisher(KafkaTemplate<String, String> template, ObjectProvider<ObjectMapper> mapper) {
-        return new KafkaEventPublisher(template, mapper.getIfAvailable(ObjectMapper::new));
+        return new KafkaEventPublisher(template, mapper.getIfAvailable(() -> JsonMapper.builderWithJackson2Defaults().build()));
     }
 
     @Bean

@@ -1,4 +1,4 @@
-FROM openjdk:17-alpine
+FROM eclipse-temurin:25-jre-alpine
 LABEL authors="vishwas"
 RUN mkdir -p /vishwas/apps
 COPY target/platform-admin-server.jar /vishwas/apps/platform-admin-server.jar

@@ -1,4 +1,4 @@
-FROM openjdk:17-alpine
+FROM eclipse-temurin:25-jre-alpine
 LABEL authors="vishwas"
 COPY target/platform-kms-server.jar platform-kms-server.jar
 VOLUME /data

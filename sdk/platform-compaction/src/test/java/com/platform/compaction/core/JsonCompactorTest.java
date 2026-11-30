@@ -1,13 +1,14 @@
 package com.platform.compaction.core;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.json.JsonMapper;
+import tools.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
 class JsonCompactorTest {
-    private final JsonCompactor c = new JsonCompactor(new ObjectMapper());
+    private final JsonCompactor c = new JsonCompactor(JsonMapper.builderWithJackson2Defaults().build());
 
     @Test
     void minifiesWhitespace() {

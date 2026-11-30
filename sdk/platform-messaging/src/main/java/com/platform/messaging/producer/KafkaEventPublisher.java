@@ -1,7 +1,7 @@
 package com.platform.messaging.producer;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.core.JacksonException;
+import tools.jackson.databind.ObjectMapper;
 import com.platform.messaging.Event;
 import org.apache.kafka.clients.producer.ProducerRecord;
 import org.apache.kafka.common.header.internals.RecordHeader;
@@ -74,7 +74,7 @@ public class KafkaEventPublisher implements EventPublisher {
     private String serialise(Event<?> event) {
         try {
             return mapper.writeValueAsString(event);
-        } catch (JsonProcessingException e) {
+        } catch (JacksonException e) {
             throw new EventPublishException("Event cannot be serialised: " + e.getOriginalMessage(), e);
         }
     }

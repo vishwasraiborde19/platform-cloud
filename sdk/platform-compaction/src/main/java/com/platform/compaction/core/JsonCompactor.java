@@ -1,14 +1,14 @@
 package com.platform.compaction.core;
 
-import com.fasterxml.jackson.core.JsonParser;
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.databind.node.ArrayNode;
-import com.fasterxml.jackson.databind.node.JsonNodeFactory;
-import com.fasterxml.jackson.databind.node.ObjectNode;
+import tools.jackson.core.JsonParser;
+import tools.jackson.core.JacksonException;
+import tools.jackson.databind.json.JsonMapper;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.node.ArrayNode;
+import tools.jackson.databind.node.JsonNodeFactory;
+import tools.jackson.databind.node.ObjectNode;
 
-import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.Map;
@@ -23,7 +23,7 @@ public class JsonCompactor {
 
     /** Uses a private default {@link ObjectMapper}. */
     public JsonCompactor() {
-        this(new ObjectMapper());
+        this(JsonMapper.builderWithJackson2Defaults().build());
     }
 
     /** Reuse an application-wide mapper if you already have one. */
@@ -36,16 +36,14 @@ public class JsonCompactor {
             throw new InvalidPayloadException("Payload is empty", null);
         }
         JsonNode root;
-        try (JsonParser parser = mapper.getFactory().createParser(payload)) {
+        try (JsonParser parser = mapper.createParser(payload)) {
             root = mapper.readTree(parser);
             // readTree stops after the first value; reject trailing content explicitly.
             if (parser.nextToken() != null) {
                 throw new InvalidPayloadException("Unexpected content after JSON value", null);
             }
-        } catch (JsonProcessingException e) {
+        } catch (JacksonException e) {
             throw new InvalidPayloadException("Invalid JSON: " + e.getOriginalMessage(), e);
-        } catch (IOException e) {
-            throw new InvalidPayloadException("Unreadable payload: " + e.getMessage(), e);
         }
         if (root == null || root.isMissingNode()) {
             throw new InvalidPayloadException("Payload is empty", null);
@@ -62,7 +60,7 @@ public class JsonCompactor {
     private JsonNode transform(JsonNode node, CompactionOptions o) {
         if (node.isObject()) {
             var entries = new ArrayList<Map.Entry<String, JsonNode>>();
-            node.fields().forEachRemaining(entries::add);
+            entries.addAll(node.properties());
             if (o.sortKeys()) {
                 entries.sort(Map.Entry.comparingByKey());
             }
@@ -85,7 +83,7 @@ public class JsonCompactor {
         if (node.isNull()) {
             return o.removeNulls() ? null : node;
         }
-        if (node.isTextual() && o.removeEmpty() && node.asText().isEmpty()) {
+        if (node.isString() && o.removeEmpty() && node.asString("").isEmpty()) {
             return null;
         }
         return node;

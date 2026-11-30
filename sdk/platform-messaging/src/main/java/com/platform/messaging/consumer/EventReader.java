@@ -1,9 +1,9 @@
 package com.platform.messaging.consumer;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.JavaType;
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.core.JacksonException;
+import tools.jackson.databind.JavaType;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
 import com.platform.messaging.Event;
 
 /**
@@ -31,7 +31,7 @@ public class EventReader {
         JavaType type = mapper.getTypeFactory().constructParametricType(Event.class, payloadType);
         try {
             return mapper.readValue(json, type);
-        } catch (JsonProcessingException e) {
+        } catch (JacksonException e) {
             throw new EventFormatException("Not a valid event: " + e.getOriginalMessage(), e);
         }
     }

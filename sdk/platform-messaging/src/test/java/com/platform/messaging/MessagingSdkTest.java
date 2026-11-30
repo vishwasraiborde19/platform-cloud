@@ -1,7 +1,8 @@
 package com.platform.messaging;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.json.JsonMapper;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
 import com.platform.messaging.consumer.EventFormatException;
 import com.platform.messaging.consumer.EventReader;
 import com.platform.messaging.producer.EventPublishException;
@@ -13,8 +14,8 @@ import org.apache.kafka.common.TopicPartition;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
 import org.springframework.boot.autoconfigure.AutoConfigurations;
-import org.springframework.boot.autoconfigure.jackson.JacksonAutoConfiguration;
-import org.springframework.boot.autoconfigure.kafka.KafkaAutoConfiguration;
+import org.springframework.boot.jackson.autoconfigure.JacksonAutoConfiguration;
+import org.springframework.boot.kafka.autoconfigure.KafkaAutoConfiguration;
 import org.springframework.boot.test.context.runner.ApplicationContextRunner;
 import org.springframework.kafka.core.KafkaTemplate;
 import org.springframework.kafka.listener.CommonErrorHandler;
@@ -37,7 +38,7 @@ class MessagingSdkTest {
     record OrderPlaced(String orderId, int items) {
     }
 
-    private final ObjectMapper mapper = new ObjectMapper();
+    private final ObjectMapper mapper = JsonMapper.builderWithJackson2Defaults().build();
     private final EventReader reader = new EventReader(mapper);
 
     @SuppressWarnings("unchecked")
@@ -64,8 +65,8 @@ class MessagingSdkTest {
         ProducerRecord<String, String> sent = captor.getValue();
         assertThat(sent.key()).isEqualTo("o-1");
         JsonNode json = mapper.readTree(sent.value());
-        assertThat(json.at("/header/source").asText()).isEqualTo("orders-service");
-        assertThat(json.at("/payload/orderId").asText()).isEqualTo("o-1");
+        assertThat(json.at("/header/source").asString("")).isEqualTo("orders-service");
+        assertThat(json.at("/payload/orderId").asString("")).isEqualTo("o-1");
         assertThat(new String(sent.headers().lastHeader("event-name").value(), StandardCharsets.UTF_8))
                 .isEqualTo("OrderPlaced");
         assertThat(sent.headers().lastHeader("event-id")).isNotNull();
@@ -114,7 +115,7 @@ class MessagingSdkTest {
     void theEnvelopeCanBeReadWithoutKnowingThePayloadType() {
         Event<JsonNode> event = reader.read("{\"header\":{\"source\":\"x\"},\"eventName\":\"n\",\"payload\":{\"a\":1}}");
 
-        assertThat(event.payload().get("a").asInt()).isEqualTo(1);
+        assertThat(event.payload().get("a").asInt(0)).isEqualTo(1);
         assertThat(event.header().additionalProperties()).isEmpty();
     }
 

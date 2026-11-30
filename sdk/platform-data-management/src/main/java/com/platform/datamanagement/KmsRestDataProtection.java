@@ -1,7 +1,9 @@
 package com.platform.datamanagement;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.core.JacksonException;
+import tools.jackson.databind.json.JsonMapper;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
 import org.springframework.http.HttpStatusCode;
 import org.springframework.http.MediaType;
 import org.springframework.web.client.RestClient;
@@ -16,7 +18,7 @@ import java.util.Map;
 /** {@link DataProtection} that calls {@code platform-kms-server} over REST (HTTP Basic, use TLS in real use). */
 public class KmsRestDataProtection implements DataProtection {
 
-    private static final ObjectMapper JSON = new ObjectMapper();
+    private static final ObjectMapper JSON = JsonMapper.builderWithJackson2Defaults().build();
 
     private final RestClient http;
 
@@ -97,8 +99,8 @@ public class KmsRestDataProtection implements DataProtection {
     private static String messageOf(InputStream body) {
         try {
             JsonNode node = JSON.readTree(body);
-            return node != null && node.hasNonNull("error") ? node.get("error").asText() : "KMS request failed";
-        } catch (IOException e) {
+            return node != null && node.hasNonNull("error") ? node.get("error").asString("") : "KMS request failed";
+        } catch (JacksonException e) {
             return "KMS request failed";
         }
     }
